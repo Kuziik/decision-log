@@ -9,6 +9,7 @@
 ## Решение
 Фронт — чистая статика (HTML/CSS/JS, без сборки) на **GitHub Pages**.
 Бэкенд — **Supabase**: Postgres + Row Level Security + RPC + Google OAuth.
+*(→ auth заменён на magic-link, см. Дополнение 2026-06-04 внизу)*
 
 ## Почему так (альтернативы)
 - **Streamlit** — отлично для Python/данных, но тут нужен полированный multi-user web UX и OAuth → мимо (KB/01).
@@ -23,3 +24,11 @@
 
 ## Закрытые слабости splitwise (зашиты в schema.sql)
 Инвайт со сроком жизни + ротация; правки только через `update_*` RPC; `created_by` для аудита.
+
+## Дополнение 2026-06-04 — пивот auth: Google OAuth → magic-link
+Google OAuth требовал отдельный Google Cloud проект, consent screen и ручное ведение test users —
+много настроек ради входа во внутренний инструмент. Заменён на **magic-link** (`signInWithOtp`):
+ноль внешних сервисов, вход по корпопочте. Доменное ограничение `@tootravel.com` обеспечивается
+двумя слоями: фильтр на клиенте (UX) и БД-триггер `enforce_email_domain` (граница безопасности).
+Trade-off: встроенная почта Supabase лимитирует число писем в час — для пилота ок, при
+масштабировании подключим свой SMTP (зафиксировано в SETUP_DEPLOY и v2).
