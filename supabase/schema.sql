@@ -89,7 +89,7 @@ create trigger on_auth_user_created after insert on auth.users
 -- ⚙️ Чтобы добавить домены — впиши их в массив allowed.
 create or replace function public.enforce_email_domain()
 returns trigger language plpgsql security definer set search_path = public as $$
-declare allowed text[] := array['tootravel.com'];
+declare allowed text[] := array['tutu.ru','tootravel.com'];
 begin
   if new.email is null or split_part(lower(new.email), '@', 2) <> all(allowed) then
     raise exception 'Регистрация доступна только для сотрудников Tutu (корпоративная почта)';

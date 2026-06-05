@@ -8,10 +8,12 @@ import {
 } from "../src/logic.js";
 
 test("isAllowedEmailDomain: пускает только корпоративный домен", () => {
-  assert.equal(isAllowedEmailDomain("kuzminanl@tootravel.com", ["tootravel.com"]), true);
-  assert.equal(isAllowedEmailDomain("ZAJTSEV@GMAIL.com", ["tootravel.com"]), false);
-  assert.equal(isAllowedEmailDomain("no-at-sign", ["tootravel.com"]), false);
-  assert.equal(isAllowedEmailDomain("a@tootravel.com", []), false);
+  assert.equal(isAllowedEmailDomain("ivanov@tutu.ru", ["tutu.ru", "tootravel.com"]), true);
+  assert.equal(isAllowedEmailDomain("kuzminanl@tootravel.com", ["tutu.ru", "tootravel.com"]), true);
+  assert.equal(isAllowedEmailDomain("IVANOV@TUTU.RU", ["tutu.ru", "tootravel.com"]), true);
+  assert.equal(isAllowedEmailDomain("ZAJTSEV@GMAIL.com", ["tutu.ru", "tootravel.com"]), false);
+  assert.equal(isAllowedEmailDomain("no-at-sign", ["tutu.ru", "tootravel.com"]), false);
+  assert.equal(isAllowedEmailDomain("a@tutu.ru", []), false);
 });
 
 test("isValidEmail: базовые случаи", () => {

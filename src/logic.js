@@ -23,7 +23,8 @@ export function isValidEmail(email) {
 }
 
 // Разрешённые домены для входа (синхронно с триггером enforce_email_domain в schema.sql).
-export const ALLOWED_DOMAINS = ["tootravel.com"];
+// tutu.ru — основной корпоративный домен (показывается в UI), tootravel.com — второй рабочий.
+export const ALLOWED_DOMAINS = ["tutu.ru", "tootravel.com"];
 export function emailDomain(email) {
   return ((email || "").trim().toLowerCase().split("@")[1]) || "";
 }

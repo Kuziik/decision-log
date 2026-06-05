@@ -13,7 +13,7 @@ Decision Log даёт одну ссылку, где видно контекст 
 Команда внутри Tutu (3–20 человек). Доступ только членам своего workspace (RLS).
 
 ## 4. MVP scope (что входит)
-- Вход по magic-link на корпоративную почту `@tootravel.com` (Supabase Auth, signInWithOtp;
+- Вход по magic-link на корпоративную почту `@tutu.ru` / `@tootravel.com` (Supabase Auth, signInWithOtp;
   доменный фильтр на клиенте И в БД-триггере). *Пивот 2026-06-04: было «вход через Google» —
   magic-link не требует Google Cloud проекта и настроек OAuth.*
 - Создать workspace (команду) → получить ссылку-приглашение.

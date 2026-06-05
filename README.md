@@ -29,7 +29,7 @@ npm test          # node --test → 18/18
 ## Запуск локально (smoke)
 1. Заполни `src/config.js` (Supabase URL + publishable key).
 2. Подними статику: `npx serve .` или `python -m http.server 8000`.
-3. Открой `http://localhost:8000`, введи корпопочту `@tootravel.com`, войди по ссылке
+3. Открой `http://localhost:8000`, введи корпопочту (`@tutu.ru` / `@tootravel.com`), войди по ссылке
    из письма (magic-link), создай команду, добавь решение.
    ⚠️ В Supabase Auth → URL Configuration добавь `http://localhost:8000` в Redirect URLs.
 
