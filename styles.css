@@ -1,0 +1,120 @@
+/* Decision Log — дизайн-система в стиле Туту.
+   Палитра вытащена с tutu.ru: primary violet #6B58FC, secondary teal #1A7D71. */
+:root {
+  --tutu-violet: #6B58FC;
+  --tutu-violet-press: #5746E0;
+  --tutu-violet-tint: #EFEDFF;
+  --tutu-teal: #1A7D71;
+  --ink: #15151B;
+  --muted: #6B6F80;
+  --bg: #FFFFFF;
+  --surface: #F6F6F9;
+  --border: #E6E6EC;
+  --danger: #D64545;
+  --radius-btn: 10px;
+  --radius-card: 16px;
+  --shadow: 0 1px 2px rgba(21,21,27,.06), 0 8px 24px rgba(21,21,27,.06);
+  --font: "Helvetica Neue", "HelveticaNeue", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font); color: var(--ink); background: var(--surface);
+  line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+.hidden { display: none !important; }
+
+/* Header */
+.appbar {
+  background: var(--bg); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.appbar__inner {
+  max-width: 880px; margin: 0 auto; padding: 14px 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+.brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+.brand__logo-img { height: 26px; width: auto; display: block; }
+.brand__app { font-weight: 600; font-size: 15px; color: var(--ink); white-space: nowrap; }
+.spacer { flex: 1; }
+.user { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.user__avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--surface); }
+
+/* Layout */
+.wrap { max-width: 880px; margin: 0 auto; padding: 24px 20px 64px; }
+
+/* Buttons */
+.btn {
+  font: inherit; font-weight: 600; border: 1px solid transparent; cursor: pointer;
+  padding: 11px 18px; border-radius: var(--radius-btn); transition: background .15s, border-color .15s;
+}
+.btn--primary { background: var(--tutu-violet); color: #fff; }
+.btn--primary:hover { background: var(--tutu-violet-press); }
+.btn--ghost { background: var(--bg); color: var(--tutu-violet); border-color: var(--border); }
+.btn--ghost:hover { border-color: var(--tutu-violet); }
+.btn--sm { padding: 7px 12px; font-size: 13px; }
+.btn:disabled { opacity: .55; cursor: default; }
+
+/* Login */
+.login { max-width: 420px; margin: 8vh auto 0; text-align: center; }
+.login__card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-card);
+  padding: 36px 28px; box-shadow: var(--shadow);
+}
+.login h1 { font-size: 26px; margin: 0 0 8px; }
+.login p { color: var(--muted); margin: 0 0 24px; }
+
+/* Toolbar (workspace) */
+.toolbar {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-card);
+  padding: 16px; margin-bottom: 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+}
+.toolbar select, .field input, .field textarea, .field select {
+  font: inherit; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--border); border-radius: var(--radius-btn); padding: 10px 12px;
+}
+.toolbar select { min-width: 200px; }
+.toolbar select:focus, .field input:focus, .field textarea:focus, .field select:focus {
+  outline: none; border-color: var(--tutu-violet); box-shadow: 0 0 0 3px var(--tutu-violet-tint);
+}
+
+/* Cards / forms */
+.card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-card);
+  padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.card__head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.card__title { font-size: 16px; font-weight: 700; margin: 0; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.field label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.field textarea { resize: vertical; min-height: 64px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+.row > .field { flex: 1; min-width: 160px; }
+
+/* Decision item */
+.decision { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-card);
+  padding: 18px 20px; margin-bottom: 12px; }
+.decision__top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.decision__title { font-size: 17px; font-weight: 700; margin: 0; flex: 1; }
+.decision__body { color: var(--ink); margin: 8px 0; white-space: pre-wrap; }
+.decision__context { color: var(--muted); font-size: 14px; white-space: pre-wrap; }
+.decision__meta { color: var(--muted); font-size: 13px; margin-top: 10px;
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+/* Status chips */
+.chip { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.chip--decided { background: rgba(26,125,113,.12); color: var(--tutu-teal); }
+.chip--proposed { background: var(--tutu-violet-tint); color: var(--tutu-violet-press); }
+.chip--superseded { background: #ECECEF; color: var(--muted); }
+
+/* Misc */
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+.invite-link { font-size: 13px; color: var(--muted); word-break: break-all; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: #fff; padding: 12px 18px; border-radius: var(--radius-btn);
+  font-size: 14px; box-shadow: var(--shadow); z-index: 50; }
+.toast--err { background: var(--danger); }
+@media (max-width: 560px) {
+  .appbar__inner, .wrap { padding-left: 14px; padding-right: 14px; }
+  .toolbar select { min-width: 100%; }
+}

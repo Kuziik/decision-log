@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#6B58FC" />
+  <title>Decision Log · Туту</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="appbar">
+    <div class="appbar__inner">
+      <div class="brand">
+        <img src="assets/logo-tutu.svg" alt="Туту" class="brand__logo-img" />
+        <span class="brand__app">Decision Log</span>
+      </div>
+      <span class="spacer"></span>
+      <div id="userArea" class="user hidden">
+        <img id="userAvatar" class="user__avatar" alt="" />
+        <span id="userName"></span>
+        <button id="logoutBtn" class="btn btn--ghost btn--sm">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Экран входа -->
+  <main id="loginView" class="login">
+    <div class="login__card">
+      <h1>Журнал решений команды</h1>
+      <p>Фиксируйте, <b>что</b> решили и <b>почему</b>. Одна ссылка — вся история под рукой.</p>
+      <div class="field"><input id="loginEmail" type="email" placeholder="рабочая почта" /></div>
+      <button id="loginBtn" class="btn btn--primary">Получить ссылку для входа</button>
+      <p id="loginHint" class="hidden" style="color:var(--muted);margin-top:14px">
+        Письмо со ссылкой отправлено — откройте его в этом браузере.</p>
+    </div>
+  </main>
+
+  <!-- Экран приложения -->
+  <main id="appView" class="wrap hidden">
+    <div class="toolbar">
+      <select id="wsSelect" aria-label="Команда"></select>
+      <button id="newWsBtn" class="btn btn--ghost btn--sm">+ Команда</button>
+      <span class="spacer"></span>
+      <button id="inviteBtn" class="btn btn--ghost btn--sm hidden">Скопировать ссылку</button>
+      <button id="rotateBtn" class="btn btn--ghost btn--sm hidden">Сбросить ссылку</button>
+    </div>
+
+    <!-- Форма добавления решения -->
+    <section id="addCard" class="card hidden">
+      <div class="card__head"><h2 class="card__title">Новое решение</h2></div>
+      <div class="field">
+        <label for="dTitle">Заголовок</label>
+        <input id="dTitle" maxlength="140" placeholder="Напр.: Перешли на Supabase для Decision Log" />
+      </div>
+      <div class="field">
+        <label for="dContext">Контекст / почему (необязательно)</label>
+        <textarea id="dContext" maxlength="4000" placeholder="Какую проблему решали, какие были варианты"></textarea>
+      </div>
+      <div class="field">
+        <label for="dDecision">Что решили</label>
+        <textarea id="dDecision" maxlength="4000" placeholder="Само решение"></textarea>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="dStatus">Статус</label>
+          <select id="dStatus">
+            <option value="decided">Принято</option>
+            <option value="proposed">Предложено</option>
+            <option value="superseded">Заменено</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dDate">Дата</label>
+          <input id="dDate" type="date" />
+        </div>
+      </div>
+      <button id="saveBtn" class="btn btn--primary">Сохранить решение</button>
+    </section>
+
+    <div id="list"></div>
+  </main>
+
+  <!-- supabase-js v2 + конфиг + приложение -->
+  <script src="src/config.js"></script>
+  <script src="src/vendor/supabase.js"></script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

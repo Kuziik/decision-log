@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+*.log
+.env
+.vscode/
+
+# временные артефакты smoke
+_smoke*.png
+_dom.html
+_chrome.err

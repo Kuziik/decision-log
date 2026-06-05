@@ -1,0 +1,13 @@
+{
+  "name": "decision-log",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Командный журнал решений (Туту) — статика + Supabase + RLS",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pg": "^8.21.0"
+  }
+}
