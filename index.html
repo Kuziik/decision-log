@@ -3,41 +3,73 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#6B58FC" />
-  <title>Decision Log · Туту</title>
+  <meta name="theme-color" content="#7D71FF" />
+  <title>Журнал решений · Туту</title>
   <link rel="icon" href="assets/logo-tutu.svg" type="image/svg+xml" />
+  <!-- Tutu Sans → свободный аналог Golos Text (кириллица, интерфейсный гротеск) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="appbar">
     <div class="appbar__inner">
       <div class="brand">
-        <img src="assets/logo-tutu.svg" alt="Туту" class="brand__logo-img" />
-        <span class="brand__app">Decision Log</span>
+        <img src="assets/logo-tutu-white.svg" alt="Туту" class="brand__logo-img" />
+        <span class="brand__divider"></span>
+        <span class="brand__app">Журнал решений</span>
       </div>
       <span class="spacer"></span>
       <div id="userArea" class="user hidden">
         <img id="userAvatar" class="user__avatar" alt="" />
-        <span id="userName"></span>
-        <button id="logoutBtn" class="btn btn--ghost btn--sm">Выйти</button>
+        <span id="userName" class="user__name"></span>
+        <button id="logoutBtn" class="btn btn--onbar btn--sm">Выйти</button>
       </div>
     </div>
   </header>
 
   <!-- Экран входа -->
-  <main id="loginView" class="login">
+  <main id="loginView" class="login hidden">
     <div class="login__card">
+      <span class="login__badge">Туту · для команд</span>
       <h1>Журнал решений команды</h1>
       <p>Фиксируйте, <b>что</b> решили и <b>почему</b>. Одна ссылка — вся история под рукой.</p>
-      <div class="field"><input id="loginEmail" type="email" placeholder="рабочая почта" /></div>
+      <div class="field">
+        <input id="loginEmail" type="email" autocomplete="email"
+               placeholder="рабочая почта @tutu.ru" />
+      </div>
       <button id="loginBtn" class="btn btn--primary">Получить ссылку для входа</button>
-      <p id="loginHint" class="hidden" style="color:var(--muted);margin-top:14px">
-        Письмо со ссылкой отправлено — откройте его в этом браузере.</p>
+      <p id="loginHint" class="login__hint hidden">
+        📨 Письмо со ссылкой отправлено — откройте его в этом же браузере.</p>
+    </div>
+  </main>
+
+  <!-- Экран загрузки (между «вошёл» и «данные пришли») -->
+  <main id="loadingView" class="wrap hidden">
+    <div class="state">
+      <div class="state__spinner"></div>
+      <p class="state__text">Загружаем ваши команды…</p>
+    </div>
+  </main>
+
+  <!-- Экран фатальной ошибки (например, недоступен Supabase) -->
+  <main id="errorView" class="wrap hidden">
+    <div class="state">
+      <p class="state__title">Не удалось загрузить данные</p>
+      <p id="errorText" class="state__text"></p>
+      <button id="retryBtn" class="btn btn--primary">Повторить</button>
     </div>
   </main>
 
   <!-- Экран приложения -->
   <main id="appView" class="wrap hidden">
+    <!-- Постоянный баннер для не-фатальных ошибок действий (вместо исчезающего тоста) -->
+    <div id="errorBanner" class="error-banner hidden">
+      <span class="error-banner__text" id="errorBannerText"></span>
+      <button id="errorBannerClose" class="btn btn--sm" type="button">Скрыть</button>
+    </div>
+
     <div class="toolbar">
       <select id="wsSelect" aria-label="Команда"></select>
       <button id="newWsBtn" class="btn btn--ghost btn--sm">+ Команда</button>
@@ -46,39 +78,67 @@
       <button id="rotateBtn" class="btn btn--ghost btn--sm hidden">Сбросить ссылку</button>
     </div>
 
-    <!-- Форма добавления решения -->
-    <section id="addCard" class="card hidden">
-      <div class="card__head"><h2 class="card__title">Новое решение</h2></div>
-      <div class="field">
-        <label for="dTitle">Заголовок</label>
-        <input id="dTitle" maxlength="140" placeholder="Напр.: Перешли на Supabase для Decision Log" />
-      </div>
-      <div class="field">
-        <label for="dContext">Контекст / почему (необязательно)</label>
-        <textarea id="dContext" maxlength="4000" placeholder="Какую проблему решали, какие были варианты"></textarea>
-      </div>
-      <div class="field">
-        <label for="dDecision">Что решили</label>
-        <textarea id="dDecision" maxlength="4000" placeholder="Само решение"></textarea>
-      </div>
-      <div class="row">
-        <div class="field">
-          <label for="dStatus">Статус</label>
-          <select id="dStatus">
-            <option value="decided">Принято</option>
-            <option value="proposed">Предложено</option>
-            <option value="superseded">Заменено</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="dDate">Дата</label>
-          <input id="dDate" type="date" />
-        </div>
-      </div>
-      <button id="saveBtn" class="btn btn--primary">Сохранить решение</button>
+    <!-- Онбординг: нет ни одной команды -->
+    <section id="onboard" class="onboard hidden">
+      <div class="onboard__emoji">🗂️</div>
+      <h2 class="onboard__title">Создайте первую команду</h2>
+      <p class="onboard__text">Команда — это общее пространство, где видны все решения.
+        Создайте её и пригласите коллег по ссылке.</p>
+      <button id="onboardCreateBtn" class="btn btn--primary">Создать команду</button>
     </section>
 
-    <div id="list"></div>
+    <!-- Рабочая область выбранной команды -->
+    <div id="workArea" class="hidden">
+      <!-- Форма добавления / редактирования решения -->
+      <section id="addCard" class="card">
+        <div class="card__head"><h2 id="formTitle" class="card__title">Новое <span class="accent">решение</span></h2></div>
+        <div class="field">
+          <label for="dTitle">Заголовок</label>
+          <input id="dTitle" maxlength="140" placeholder="Напр.: Перешли на Supabase для Decision Log" />
+        </div>
+        <div class="field">
+          <label for="dContext">Контекст / почему (необязательно)</label>
+          <textarea id="dContext" maxlength="4000" placeholder="Какую проблему решали, какие были варианты"></textarea>
+        </div>
+        <div class="field">
+          <label for="dDecision">Что решили</label>
+          <textarea id="dDecision" maxlength="4000" placeholder="Само решение"></textarea>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="dStatus">Статус</label>
+            <select id="dStatus">
+              <option value="decided">Принято</option>
+              <option value="proposed">Предложено</option>
+              <option value="superseded">Заменено</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dDate">Дата</label>
+            <input id="dDate" type="date" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="saveBtn" class="btn btn--primary">Сохранить решение</button>
+          <button id="cancelEditBtn" class="btn btn--ghost hidden" type="button">Отменить</button>
+        </div>
+      </section>
+
+      <!-- Поиск + фильтр по статусу -->
+      <div class="filters">
+        <div class="search">
+          <input id="searchInput" type="search" placeholder="Поиск по решениям…" aria-label="Поиск" />
+        </div>
+        <div class="filter-chips" id="filterChips" role="group" aria-label="Фильтр по статусу">
+          <button class="filter-chip" type="button" data-status="all" aria-pressed="true">Все</button>
+          <button class="filter-chip" type="button" data-status="decided" aria-pressed="false">Принято</button>
+          <button class="filter-chip" type="button" data-status="proposed" aria-pressed="false">Предложено</button>
+          <button class="filter-chip" type="button" data-status="superseded" aria-pressed="false">Заменено</button>
+        </div>
+      </div>
+
+      <div id="list"></div>
+    </div>
   </main>
 
   <!-- supabase-js v2 + конфиг + приложение -->

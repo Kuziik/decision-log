@@ -1,120 +1,234 @@
-/* Decision Log — дизайн-система в стиле Туту.
-   Палитра вытащена с tutu.ru: primary violet #6B58FC, secondary teal #1A7D71. */
+/* Decision Log — дизайн-система Tutu 2.0, пространство «Эмоциональная».
+   Палитра из брендбука Tutu 2.0 (Колористическая система):
+   Deep Blue #0D0B68 · Berry Purple #7D71FF · Cloud White #EDEFFF
+   Доп.: Green #00C95E · Lilac #BA61FF · Orange #FF872E · Blue #5F94FF · Magenta #FF45E3
+   Шрифт: Tutu Sans → свободный аналог Golos Text (кириллица, Google Fonts). */
 :root {
-  --tutu-violet: #6B58FC;
-  --tutu-violet-press: #5746E0;
-  --tutu-violet-tint: #EFEDFF;
-  --tutu-teal: #1A7D71;
+  --deep-blue: #0D0B68;
+  --berry: #7D71FF;
+  --berry-press: #5F52E8;   /* затемнённый Berry для :hover/:active */
+  --berry-tint: #EDEFFF;    /* = Cloud White, фон-подложки и focus-ring */
+  --cloud: #EDEFFF;
+  --green: #00C95E;
+  --lilac: #BA61FF;
+  --orange: #FF872E;
+  --blue: #5F94FF;
+  --magenta: #FF45E3;
   --ink: #15151B;
   --muted: #6B6F80;
-  --bg: #FFFFFF;
-  --surface: #F6F6F9;
-  --border: #E6E6EC;
+  --bg: #FFFFFF;          /* поверхность карточек */
+  --page: #EDEFFF;        /* фон страницы — Cloud White */
+  --border: #E2E2F0;
   --danger: #D64545;
-  --radius-btn: 10px;
-  --radius-card: 16px;
-  --shadow: 0 1px 2px rgba(21,21,27,.06), 0 8px 24px rgba(21,21,27,.06);
-  --font: "Helvetica Neue", "HelveticaNeue", Helvetica, Arial, sans-serif;
+  --radius-btn: 12px;
+  --radius-card: 20px;    /* Tutu любит крупное скругление («плашка») */
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(13, 11, 104, .06);
+  --shadow: 0 2px 8px rgba(13, 11, 104, .06), 0 12px 32px rgba(13, 11, 104, .08);
+  --font: "Golos Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
-  font-family: var(--font); color: var(--ink); background: var(--surface);
-  line-height: 1.5; -webkit-font-smoothing: antialiased;
+  font-family: var(--font); color: var(--ink); background: var(--page);
+  line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh;
 }
 .hidden { display: none !important; }
+a { color: var(--berry-press); }
 
-/* Header */
+/* ── Header (Berry Purple — пространство «Эмоциональная») ───────────────────── */
 .appbar {
-  background: var(--bg); border-bottom: 1px solid var(--border);
+  background: var(--berry);
+  background: linear-gradient(135deg, var(--berry) 0%, #9183FF 100%);
   position: sticky; top: 0; z-index: 10;
+  box-shadow: 0 2px 16px rgba(13, 11, 104, .18);
 }
 .appbar__inner {
-  max-width: 880px; margin: 0 auto; padding: 14px 20px;
+  max-width: 880px; margin: 0 auto; padding: 16px 20px;
   display: flex; align-items: center; gap: 14px;
 }
-.brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
-.brand__logo-img { height: 26px; width: auto; display: block; }
-.brand__app { font-weight: 600; font-size: 15px; color: var(--ink); white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
+.brand__logo-img { height: 24px; width: auto; display: block; }
+.brand__app { font-weight: 600; font-size: 15px; color: #fff; white-space: nowrap; opacity: .96; }
+.brand__divider { width: 1px; height: 18px; background: rgba(255, 255, 255, .35); }
 .spacer { flex: 1; }
-.user { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
-.user__avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--surface); }
+.user { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #fff; }
+.user__name { opacity: .95; }
+.user__avatar {
+  width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+  background: rgba(255, 255, 255, .2); display: none;
+}
+.user__avatar[src] { display: block; }
 
-/* Layout */
-.wrap { max-width: 880px; margin: 0 auto; padding: 24px 20px 64px; }
+/* ── Layout ─────────────────────────────────────────────────────────────────── */
+.wrap { max-width: 880px; margin: 0 auto; padding: 28px 20px 72px; }
 
-/* Buttons */
+/* ── Buttons ──────────────────────────────────────────────────────────────────*/
 .btn {
-  font: inherit; font-weight: 600; border: 1px solid transparent; cursor: pointer;
-  padding: 11px 18px; border-radius: var(--radius-btn); transition: background .15s, border-color .15s;
+  font: inherit; font-weight: 600; border: 1.5px solid transparent; cursor: pointer;
+  padding: 12px 20px; border-radius: var(--radius-pill);
+  transition: background .15s, border-color .15s, color .15s, transform .05s;
 }
-.btn--primary { background: var(--tutu-violet); color: #fff; }
-.btn--primary:hover { background: var(--tutu-violet-press); }
-.btn--ghost { background: var(--bg); color: var(--tutu-violet); border-color: var(--border); }
-.btn--ghost:hover { border-color: var(--tutu-violet); }
-.btn--sm { padding: 7px 12px; font-size: 13px; }
-.btn:disabled { opacity: .55; cursor: default; }
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--berry); color: #fff; }
+.btn--primary:hover { background: var(--berry-press); }
+.btn--ghost { background: var(--bg); color: var(--berry-press); border-color: var(--border); }
+.btn--ghost:hover { border-color: var(--berry); background: var(--berry-tint); }
+.btn--onbar { background: rgba(255, 255, 255, .16); color: #fff; border-color: rgba(255, 255, 255, .35); }
+.btn--onbar:hover { background: rgba(255, 255, 255, .26); }
+.btn--sm { padding: 8px 14px; font-size: 13px; }
+.btn:disabled { opacity: .55; cursor: default; transform: none; }
 
-/* Login */
-.login { max-width: 420px; margin: 8vh auto 0; text-align: center; }
+/* Иконки-кнопки управления решением */
+.icon-btn {
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  background: transparent; border: none; color: var(--muted);
+  padding: 4px 8px; border-radius: 8px; transition: background .12s, color .12s;
+}
+.icon-btn:hover { background: var(--berry-tint); color: var(--berry-press); }
+.icon-btn--danger:hover { background: rgba(214, 69, 69, .1); color: var(--danger); }
+
+/* ── Login ──────────────────────────────────────────────────────────────────── */
+.login { max-width: 440px; margin: 9vh auto 0; padding: 0 20px; }
 .login__card {
-  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-card);
-  padding: 36px 28px; box-shadow: var(--shadow);
+  background: var(--bg); border-radius: var(--radius-card);
+  padding: 40px 32px; box-shadow: var(--shadow); text-align: center;
 }
-.login h1 { font-size: 26px; margin: 0 0 8px; }
+.login__badge {
+  display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--berry-press);
+  background: var(--berry-tint); padding: 6px 14px; border-radius: var(--radius-pill); margin-bottom: 18px;
+}
+.login h1 { font-size: 27px; line-height: 1.2; margin: 0 0 10px; color: var(--deep-blue); }
 .login p { color: var(--muted); margin: 0 0 24px; }
+.login .field { text-align: left; margin-bottom: 14px; }
+.login .btn { width: 100%; }
+.login__hint {
+  color: var(--deep-blue); background: var(--berry-tint);
+  border-radius: 12px; padding: 12px 14px; margin: 16px 0 0; font-size: 14px;
+}
 
-/* Toolbar (workspace) */
+/* ── Toolbar (команда + поиск/фильтр) ─────────────────────────────────────────*/
 .toolbar {
-  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-card);
-  padding: 16px; margin-bottom: 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  background: var(--bg); border-radius: var(--radius-card);
+  padding: 16px; margin-bottom: 18px; display: flex; gap: 12px; align-items: center;
+  flex-wrap: wrap; box-shadow: var(--shadow-sm);
 }
 .toolbar select, .field input, .field textarea, .field select {
   font: inherit; color: var(--ink); background: var(--bg);
-  border: 1px solid var(--border); border-radius: var(--radius-btn); padding: 10px 12px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-btn); padding: 11px 13px;
 }
-.toolbar select { min-width: 200px; }
+.toolbar select { min-width: 200px; font-weight: 600; }
 .toolbar select:focus, .field input:focus, .field textarea:focus, .field select:focus {
-  outline: none; border-color: var(--tutu-violet); box-shadow: 0 0 0 3px var(--tutu-violet-tint);
+  outline: none; border-color: var(--berry); box-shadow: 0 0 0 3px var(--berry-tint);
 }
 
-/* Cards / forms */
-.card {
-  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-card);
-  padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+/* Панель поиска и фильтра */
+.filters {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px;
 }
-.card__head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.card__title { font-size: 16px; font-weight: 700; margin: 0; }
-.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.search { flex: 1; min-width: 200px; position: relative; }
+.search input {
+  width: 100%; font: inherit; padding: 11px 13px 11px 38px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-pill); background: var(--bg);
+}
+.search input:focus { outline: none; border-color: var(--berry); box-shadow: 0 0 0 3px var(--berry-tint); }
+.search::before {
+  content: ""; position: absolute; left: 14px; top: 50%; width: 15px; height: 15px;
+  transform: translateY(-50%);
+  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B6F80' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+}
+.filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-chip {
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  background: var(--bg); color: var(--muted); border: 1.5px solid var(--border);
+  padding: 8px 14px; border-radius: var(--radius-pill); transition: all .12s;
+}
+.filter-chip:hover { border-color: var(--berry); color: var(--berry-press); }
+.filter-chip[aria-pressed="true"] { background: var(--deep-blue); color: #fff; border-color: var(--deep-blue); }
+
+/* ── Cards / forms ────────────────────────────────────────────────────────────*/
+.card {
+  background: var(--bg); border-radius: var(--radius-card);
+  padding: 24px; margin-bottom: 18px; box-shadow: var(--shadow-sm);
+}
+.card__head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.card__title { font-size: 17px; font-weight: 700; margin: 0; color: var(--deep-blue); }
+.card__title .accent { color: var(--berry-press); }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
-.field textarea { resize: vertical; min-height: 64px; }
+.field textarea { resize: vertical; min-height: 70px; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; }
 .row > .field { flex: 1; min-width: 160px; }
+.form-actions { display: flex; gap: 10px; align-items: center; }
 
-/* Decision item */
-.decision { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-card);
-  padding: 18px 20px; margin-bottom: 12px; }
-.decision__top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-.decision__title { font-size: 17px; font-weight: 700; margin: 0; flex: 1; }
-.decision__body { color: var(--ink); margin: 8px 0; white-space: pre-wrap; }
-.decision__context { color: var(--muted); font-size: 14px; white-space: pre-wrap; }
-.decision__meta { color: var(--muted); font-size: 13px; margin-top: 10px;
-  display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+/* ── Decision item ────────────────────────────────────────────────────────────*/
+.decision {
+  background: var(--bg); border-radius: var(--radius-card);
+  padding: 20px 22px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+  transition: box-shadow .15s, transform .05s;
+}
+.decision:hover { box-shadow: var(--shadow); }
+.decision__top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+.decision__title { font-size: 18px; font-weight: 700; margin: 0; flex: 1; color: var(--deep-blue); }
+.decision__body { color: var(--ink); margin: 8px 0; white-space: pre-wrap; word-wrap: break-word; }
+.decision__context {
+  color: var(--muted); font-size: 14px; white-space: pre-wrap; word-wrap: break-word;
+  border-left: 3px solid var(--berry-tint); padding-left: 12px; margin: 6px 0;
+}
+.decision__meta {
+  color: var(--muted); font-size: 13px; margin-top: 12px;
+  display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+}
+.decision__author::before { content: "· "; }
+.decision__actions { margin-left: auto; display: flex; gap: 4px; }
 
-/* Status chips */
-.chip { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
-.chip--decided { background: rgba(26,125,113,.12); color: var(--tutu-teal); }
-.chip--proposed { background: var(--tutu-violet-tint); color: var(--tutu-violet-press); }
+/* ── Status chips (доп-палитра Tutu) ─────────────────────────────────────────── */
+.chip { font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: var(--radius-pill); white-space: nowrap; }
+.chip--decided { background: rgba(0, 201, 94, .14); color: #0a8a45; }      /* Green */
+.chip--proposed { background: rgba(95, 148, 255, .16); color: #2f63c9; }   /* Blue */
 .chip--superseded { background: #ECECEF; color: var(--muted); }
 
-/* Misc */
-.empty { text-align: center; color: var(--muted); padding: 40px 0; }
-.invite-link { font-size: 13px; color: var(--muted); word-break: break-all; }
-.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-  background: var(--ink); color: #fff; padding: 12px 18px; border-radius: var(--radius-btn);
-  font-size: 14px; box-shadow: var(--shadow); z-index: 50; }
+/* ── States: loading / error / empty ──────────────────────────────────────────*/
+.state { text-align: center; padding: 56px 24px; }
+.state__spinner {
+  width: 36px; height: 36px; margin: 0 auto 16px; border-radius: 50%;
+  border: 3px solid var(--berry-tint); border-top-color: var(--berry);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.state__title { font-size: 18px; font-weight: 700; color: var(--deep-blue); margin: 0 0 6px; }
+.state__text { color: var(--muted); margin: 0 auto 18px; max-width: 420px; }
+
+/* Онбординг первого пользователя — крупный дружелюбный пустой экран */
+.onboard {
+  background: var(--bg); border-radius: var(--radius-card);
+  padding: 48px 32px; text-align: center; box-shadow: var(--shadow-sm);
+}
+.onboard__emoji { font-size: 44px; line-height: 1; margin-bottom: 12px; }
+.onboard__title { font-size: 22px; font-weight: 700; color: var(--deep-blue); margin: 0 0 8px; }
+.onboard__text { color: var(--muted); margin: 0 auto 22px; max-width: 460px; }
+.empty { text-align: center; color: var(--muted); padding: 44px 0; }
+
+/* Постоянный баннер ошибки (НЕ исчезающий тост — для фатальных сбоев) */
+.error-banner {
+  background: #FDECEC; border: 1.5px solid #F3C0C0; color: #8B2B2B;
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 18px;
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+}
+.error-banner__text { flex: 1; min-width: 200px; font-size: 14px; }
+.error-banner .btn--sm { background: #fff; color: #8B2B2B; border-color: #E2A0A0; }
+
+/* ── Toast (только для лёгких подтверждений, НЕ для фатальных ошибок) ──────────*/
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--deep-blue); color: #fff; padding: 12px 20px; border-radius: var(--radius-pill);
+  font-size: 14px; font-weight: 600; box-shadow: var(--shadow); z-index: 60; max-width: 90vw;
+}
 .toast--err { background: var(--danger); }
+
 @media (max-width: 560px) {
   .appbar__inner, .wrap { padding-left: 14px; padding-right: 14px; }
   .toolbar select { min-width: 100%; }
+  .user__name { display: none; }
 }

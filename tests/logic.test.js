@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import {
   parseInviteCode, validateDecision, statusLabel, formatDate,
   sortDecisions, escapeHtml, buildInviteLink, STATUSES,
-  pickWorkspaceId, createDecisionParams, renderDecision, isValidEmail, isAllowedEmailDomain,
+  pickWorkspaceId, createDecisionParams, updateDecisionParams, renderDecision,
+  filterDecisions, canManageDecision, isValidEmail, isAllowedEmailDomain,
 } from "../src/logic.js";
 
 test("isAllowedEmailDomain: пускает только корпоративный домен", () => {
@@ -127,4 +128,78 @@ test("renderDecision: неизвестный статус белится в deci
 test("renderDecision: контекст не выводится, если пустой", () => {
   const html = renderDecision({ title: "t", decision: "d", status: "decided" });
   assert.ok(!html.includes("decision__context"));
+});
+
+test("filterDecisions: фильтр по статусу", () => {
+  const list = [
+    { id: 1, title: "a", status: "decided" },
+    { id: 2, title: "b", status: "proposed" },
+    { id: 3, title: "c", status: "decided" },
+  ];
+  assert.deepEqual(filterDecisions(list, { status: "decided" }).map((d) => d.id), [1, 3]);
+  assert.deepEqual(filterDecisions(list, { status: "all" }).map((d) => d.id), [1, 2, 3]);
+  assert.deepEqual(filterDecisions(list, {}).map((d) => d.id), [1, 2, 3]); // дефолт = all
+});
+
+test("filterDecisions: поиск по заголовку/контексту/решению (регистронезависимо)", () => {
+  const list = [
+    { id: 1, title: "Перешли на Supabase", context: "была проблема", decision: "берём Postgres" },
+    { id: 2, title: "Выбрали Vercel", context: "", decision: "next.js деплой" },
+  ];
+  assert.deepEqual(filterDecisions(list, { query: "supabase" }).map((d) => d.id), [1]);
+  assert.deepEqual(filterDecisions(list, { query: "POSTGRES" }).map((d) => d.id), [1]);
+  assert.deepEqual(filterDecisions(list, { query: "проблема" }).map((d) => d.id), [1]);
+  assert.deepEqual(filterDecisions(list, { query: "next.js" }).map((d) => d.id), [2]);
+  assert.deepEqual(filterDecisions(list, { query: "" }).map((d) => d.id), [1, 2]);
+  assert.deepEqual(filterDecisions(list, { query: "неттакого" }).map((d) => d.id), []);
+});
+
+test("filterDecisions: поиск И статус вместе; не мутирует вход", () => {
+  const list = [
+    { id: 1, title: "deploy", status: "decided" },
+    { id: 2, title: "deploy", status: "proposed" },
+  ];
+  assert.deepEqual(filterDecisions(list, { query: "deploy", status: "proposed" }).map((d) => d.id), [2]);
+  assert.equal(list.length, 2); // оригинал цел
+  assert.deepEqual(filterDecisions(null, {}), []);
+});
+
+test("canManageDecision: автор или владелец могут управлять", () => {
+  const d = { id: "x", created_by: "user-a" };
+  assert.equal(canManageDecision(d, "user-a", "member"), true);   // автор
+  assert.equal(canManageDecision(d, "user-b", "owner"), true);    // владелец чужого
+  assert.equal(canManageDecision(d, "user-b", "member"), false);  // чужой не-владелец
+  assert.equal(canManageDecision(d, null, "owner"), false);       // нет юзера
+  assert.equal(canManageDecision(null, "user-a", "owner"), false);
+});
+
+test("updateDecisionParams: имена параметров совпадают со schema.sql (update_decision)", () => {
+  const p = updateDecisionParams("dec-1",
+    { title: "T", context: "C", decision: "D", status: "proposed" }, "2026-06-09");
+  assert.deepEqual(p, {
+    p_id: "dec-1", p_title: "T", p_context: "C",
+    p_decision: "D", p_status: "proposed", p_decided_on: "2026-06-09",
+  });
+  assert.equal(updateDecisionParams("dec-1", { title: "T", decision: "D" }, "").p_decided_on, null);
+  assert.equal(updateDecisionParams("dec-1", { title: "T", decision: "D" }, "").p_status, "decided");
+});
+
+test("renderDecision: показывает автора и кнопки управления по opts", () => {
+  const d = { id: "abc", title: "t", decision: "d", status: "decided", created_by: "u1" };
+  const managed = renderDecision(d, { authorName: "Иван Иванов", canManage: true });
+  assert.ok(managed.includes("Иван Иванов"));
+  assert.ok(managed.includes('data-edit="abc"'));
+  assert.ok(managed.includes('data-del="abc"'));
+  const plain = renderDecision(d, { authorName: "Иван", canManage: false });
+  assert.ok(plain.includes("Иван"));
+  assert.ok(!plain.includes("data-edit"));   // нет прав → нет кнопок
+  assert.ok(!plain.includes("data-del"));
+});
+
+test("renderDecision: автор экранируется (XSS через display_name)", () => {
+  const html = renderDecision(
+    { id: "1", title: "t", decision: "d", status: "decided" },
+    { authorName: '<img src=x onerror=alert(1)>', canManage: false });
+  assert.ok(!html.includes("<img"));
+  assert.ok(html.includes("&lt;img"));
 });

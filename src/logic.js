@@ -68,6 +68,26 @@ export function sortDecisions(list) {
   });
 }
 
+// Поиск + фильтр по статусу. Поиск — по заголовку, контексту и тексту решения (регистронезависимо).
+// status: "all" | один из STATUSES. Возвращает НОВЫЙ массив (не мутирует вход).
+export function filterDecisions(list, { query = "", status = "all" } = {}) {
+  const q = String(query || "").trim().toLowerCase();
+  return (list || []).filter((d) => {
+    if (status && status !== "all" && d.status !== status) return false;
+    if (!q) return true;
+    const hay = [d && d.title, d && d.context, d && d.decision]
+      .map((s) => String(s || "").toLowerCase()).join(" ");
+    return hay.includes(q);
+  });
+}
+
+// Кто может редактировать/удалять решение: его автор или владелец команды.
+// Совпадает с RLS-политикой dec_del и проверкой прав в RPC update_decision.
+export function canManageDecision(decision, userId, role) {
+  if (!decision || !userId) return false;
+  return decision.created_by === userId || role === "owner";
+}
+
 // Экранирование для безопасной вставки в innerHTML (защита от XSS в пользовательском тексте).
 export function escapeHtml(str) {
   return String(str == null ? "" : str)
@@ -104,17 +124,44 @@ export function createDecisionParams(wsId, payload, decidedOn) {
   };
 }
 
+// Собрать параметры RPC update_decision (правка существующего решения, имена — из schema.sql).
+export function updateDecisionParams(id, payload, decidedOn) {
+  const p = payload || {};
+  return {
+    p_id: id,
+    p_title: p.title || "",
+    p_context: p.context || "",
+    p_decision: p.decision || "",
+    p_status: p.status || "decided",
+    p_decided_on: decidedOn || null,
+  };
+}
+
 // Отрендерить решение в безопасный HTML. Статус белится по enum (не через escape в class).
-export function renderDecision(d) {
+// opts: { authorName?: string, canManage?: boolean } — автор и кнопки управления (правка/удаление).
+export function renderDecision(d, opts = {}) {
   const status = STATUSES.includes(d && d.status) ? d.status : "decided";
-  const ctx = d && d.context ? `<div class="decision__context">${escapeHtml(d.context)}</div>` : "";
-  return `<article class="decision">
+  const id = escapeHtml(d && d.id);
+  const ctx = d && d.context
+    ? `<div class="decision__context">${escapeHtml(d.context)}</div>` : "";
+  const author = opts.authorName
+    ? `<span class="decision__author">${escapeHtml(opts.authorName)}</span>` : "";
+  const actions = opts.canManage
+    ? `<div class="decision__actions">
+        <button class="icon-btn" type="button" data-edit="${id}" title="Изменить">Изменить</button>
+        <button class="icon-btn icon-btn--danger" type="button" data-del="${id}" title="Удалить">Удалить</button>
+      </div>` : "";
+  return `<article class="decision" data-id="${id}">
     <div class="decision__top">
       <h3 class="decision__title">${escapeHtml(d && d.title)}</h3>
       <span class="chip chip--${status}">${escapeHtml(statusLabel(status))}</span>
     </div>
     ${ctx}
     <div class="decision__body">${escapeHtml(d && d.decision)}</div>
-    <div class="decision__meta"><span>${formatDate(d && d.decided_on)}</span></div>
+    <div class="decision__meta">
+      <span class="decision__date">${formatDate(d && d.decided_on)}</span>
+      ${author}
+      ${actions}
+    </div>
   </article>`;
 }
