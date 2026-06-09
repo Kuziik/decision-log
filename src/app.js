@@ -66,14 +66,27 @@ $("logoutBtn").onclick = async () => { await sb.auth.signOut(); location.replace
 $("retryBtn").onclick = () => bootstrap();
 $("errorBannerClose").onclick = () => clearError();
 
-sb.auth.onAuthStateChange((_e, session) => { state.user = session?.user || null; route(); });
+sb.auth.onAuthStateChange((_e, session) => {
+  state.user = session?.user || null;
+  // ⚠️ КРИТИЧНО: НЕ вызываем sb.from()/sb.rpc() напрямую из этого колбэка.
+  // supabase-js держит auth-lock на время выполнения колбэка; вложенный запрос
+  // (которому нужен токен) ждёт тот же lock → ДЕДЛОК → «вечная загрузка» / «белый лист»
+  // после входа по magic-link. Откладываем работу из-под лока на следующий тик.
+  setTimeout(route, 0);
+});
 sb.auth.getSession()
   .then(({ data }) => { state.user = data.session?.user || null; route(); })
   .catch((e) => fatalError(e.message || "Не удалось проверить сессию"));
 
 // route() решает экран по факту авторизации; bootstrap() грузит данные приложения.
+// Грузим данные ОДИН раз на пользователя: token-refresh и повторные события не должны
+// сбрасывать экран обратно на «загрузку» (иначе мигание/залипание на лоадере).
+let loadedUid = null;
 function route() {
-  if (!state.user) return setView("loginView");
+  const uid = state.user?.id || null;
+  if (!uid) { loadedUid = null; return setView("loginView"); }
+  if (uid === loadedUid) return; // тот же юзер уже загружен — ничего не перезагружаем
+  loadedUid = uid;
   bootstrap();
 }
 async function bootstrap() {
